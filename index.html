@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>കടം കണക്ക്</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --surface: #ffffff;
+    --surface-2: #faf8f5;
+    --text: #1d2330;
+    --muted: #6b7280;
+    --line: #ebe6de;
+    --accent: #0f766e;
+    --accent-soft: #e6f4f1;
+    --green: #15803d;
+    --green-soft: #e8f6ec;
+    --red: #be123c;
+    --red-soft: #fdecef;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px rgba(20,20,30,.06);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216;
+      --surface: #171b21;
+      --surface-2: #1d222a;
+      --text: #eceef3;
+      --muted: #9aa3b2;
+      --line: #272d37;
+      --accent: #2dd4bf;
+      --accent-soft: #123330;
+      --green: #4ade80;
+      --green-soft: #16301f;
+      --red: #fb7185;
+      --red-soft: #3a1820;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "Anek Malayalam", "Noto Sans Malayalam", "Manjari", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #0f766e 0%, #155e75 100%);
+    color: #fff;
+    border-radius: 24px;
+    padding: 28px 28px 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -60px; top: -60px;
+    width: 220px; height: 220px; border-radius: 50%;
+    background: rgba(255,255,255,.08);
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .hero h1 { margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: .2px; }
+  .hero .sub { opacity: .8; font-size: .92rem; margin-top: 2px; }
+  .net-label { opacity: .8; font-size: .9rem; margin-top: 18px; }
+  .net-val { font-size: 2.5rem; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+  .net-hint { opacity: .85; font-size: .9rem; margin-top: 4px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 16px; }
+  .stat {
+    background: var(--surface); border-radius: var(--radius); padding: 18px 18px 16px;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+  }
+  .stat .label { color: var(--muted); font-size: .88rem; }
+  .stat .value { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
+  .stat .pill {
+    display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 10px;
+    border-radius: 999px; margin-bottom: 8px;
+  }
+  .pill.g { background: var(--green-soft); color: var(--green); }
+  .pill.r { background: var(--red-soft); color: var(--red); }
+  .pill.a { background: var(--accent-soft); color: var(--accent); }
+  .green { color: var(--green); } .red { color: var(--red); }
+
+  /* Panels */
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; margin-top: 16px; box-shadow: var(--shadow);
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .panel h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+  .panel .hint { color: var(--muted); font-size: .88rem; }
+
+  /* Form */
+  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; margin-bottom: 16px; }
+  .seg button {
+    background: transparent; color: var(--muted); border: none; padding: 8px 18px;
+    border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .seg button.on.lent { background: var(--green); color: #fff; }
+  .seg button.on.borrowed { background: var(--red); color: #fff; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.wide { grid-column: 1 / -1; }
+  .field label { font-size: .88rem; color: var(--muted); font-weight: 500; }
+  input, select {
+    font: inherit; font-size: 1rem; width: 100%; padding: 11px 13px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--text); outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+
+  /* Buttons */
+  .btn {
+    font: inherit; font-weight: 600; font-size: .95rem; border: none; cursor: pointer;
+    padding: 11px 22px; border-radius: 12px; background: var(--accent); color: #fff;
+    transition: transform .08s, opacity .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:hover { opacity: .92; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.sm { font-size: .82rem; padding: 7px 12px; border-radius: 10px; }
+  .btn.danger { background: transparent; color: var(--red); border: 1px solid var(--red-soft); }
+
+  /* People */
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .person {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+  }
+  .person .name { font-weight: 700; font-size: 1.02rem; display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; flex-shrink: 0;
+  }
+  .person .split { display: flex; justify-content: space-between; margin-top: 12px; font-size: .9rem; color: var(--muted); }
+  .person .split b { color: var(--text); font-weight: 600; }
+  .person .result { margin-top: 12px; padding: 8px 12px; border-radius: 10px; font-size: .92rem; font-weight: 600; }
+  .result.g { background: var(--green-soft); color: var(--green); }
+  .result.r { background: var(--red-soft); color: var(--red); }
+  .result.n { background: var(--accent-soft); color: var(--accent); }
+
+  /* Toolbar */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .toolbar select { width: auto; min-width: 150px; padding: 9px 12px; }
+
+  /* Entries */
+  .entries { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .entry {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .entry.lent { border-left-color: var(--green); }
+  .entry.borrowed { border-left-color: var(--red); }
+  .entry.overdue { background: var(--red-soft); }
+  .entry .main { min-width: 0; flex: 1 1 260px; }
+  .entry .title { font-weight: 700; font-size: 1.02rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .entry .meta { color: var(--muted); font-size: .86rem; margin-top: 2px; }
+  .entry .amounts { display: flex; gap: 18px; margin-top: 8px; font-size: .9rem; flex-wrap: wrap; }
+  .entry .amounts span { color: var(--muted); }
+  .entry .amounts b { color: var(--text); }
+  .entry .side { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .chip { font-size: .75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .chip.lent { background: var(--green-soft); color: var(--green); }
+  .chip.borrowed { background: var(--red-soft); color: var(--red); }
+  .chip.paid { background: var(--green-soft); color: var(--green); }
+  .chip.overdue { background: var(--red); color: #fff; }
+  .chip.open { background: var(--accent-soft); color: var(--accent); }
+
+  .empty { color: var(--muted); text-align: center; padding: 28px 12px; border: 1px dashed var(--line); border-radius: 14px; }
+
+  @media (max-width: 560px) {
+    .hero { padding: 22px 20px; }
+    .hero h1 { font-size: 1.5rem; }
+    .net-val { font-size: 2.1rem; }
+    .panel { padding: 18px; }
+    .btn { width: 100%; }
+    .actions .btn { width: 100%; }
+    .entry .side { width: 100%; }
+    .entry .side .btn { flex: 1; }
+    .toolbar select { flex: 1 1 140px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>കടം കണക്ക്</h1>
+        <div class="sub">കൊടുത്തതും വാങ്ങിയതും, ഒറ്റ നോട്ടത്തിൽ</div>
+      </div>
+    </div>
+    <div class="net-label">മൊത്തം നില</div>
+    <div class="net-val" id="sumNet">₹0</div>
+    <div class="net-hint" id="netHint"></div>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <span class="pill g">കിട്ടാനുള്ളത്</span>
+      <div class="label">നൽകിയ കടം (ബാക്കി)</div>
+      <div class="value green" id="sumLent">₹0</div>
+    </div>
+    <div class="stat">
+      <span class="pill r">കൊടുക്കാനുള്ളത്</span>
+      <div class="label">വാങ്ങിയ കടം (ബാക്കി)</div>
+      <div class="value red" id="sumBorrowed">₹0</div>
+    </div>
+    <div class="stat">
+      <span class="pill a">ശ്രദ്ധ വേണ്ടത്</span>
+      <div class="label">കാലാവധി കഴിഞ്ഞ എൻട്രികൾ</div>
+      <div class="value" id="sumOverdue">0</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>പുതിയ എൻട്രി</h2>
+      <span class="hint">തരം തിരഞ്ഞെടുത്ത് വിവരങ്ങൾ നൽകുക</span>
+    </div>
+    <form id="entryForm">
+      <div class="seg" role="tablist">
+        <button type="button" data-type="lent" class="on lent">ഞാൻ കൊടുത്തത്</button>
+        <button type="button" data-type="borrowed">ഞാൻ വാങ്ങിയത്</button>
+      </div>
+      <input type="hidden" id="type" value="lent">
+      <div class="fields">
+        <div class="field">
+          <label for="name">ആളുടെ പേര്</label>
+          <input id="name" required placeholder="പേര് എഴുതുക">
+        </div>
+        <div class="field">
+          <label for="amount">തുക (₹)</label>
+          <input id="amount" type="number" min="1" step="0.01" required placeholder="0">
+        </div>
+        <div class="field">
+          <label for="date">തീയതി</label>
+          <input id="date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="due">തിരികെ നൽകേണ്ട തീയതി</label>
+          <input id="due" type="date">
+        </div>
+        <div class="field wide">
+          <label for="note">കുറിപ്പ് (ഓപ്ഷണൽ)</label>
+          <input id="note" placeholder="ഉദാ: ആശുപത്രി ചെലവ്">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">ചേർക്കുക</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>ആളുകളുടെ കണക്ക്</h2>
+      <span class="hint">ഓരോരുത്തരുമായുള്ള ബാലൻസ്</span>
+    </div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>എല്ലാ എൻട്രികളും</h2>
+      <div class="toolbar">
+        <select id="filterType">
+          <option value="all">എല്ലാം</option>
+          <option value="lent">കൊടുത്തത്</option>
+          <option value="borrowed">വാങ്ങിയത്</option>
+        </select>
+        <select id="filterStatus">
+          <option value="all">എല്ലാ സ്ഥിതിയും</option>
+          <option value="open">തീർക്കാത്തത്</option>
+          <option value="overdue">കാലാവധി കഴിഞ്ഞത്</option>
+          <option value="paid">തീർന്നത്</option>
+        </select>
+        <button class="btn ghost sm" id="exportBtn">CSV സേവ്</button>
+      </div>
+    </div>
+    <div class="entries" id="entries"></div>
+  </section>
+
+</div>
+
+<script>
+const KEY = "kadam-kanakku-v1";
+let entries = JSON.parse(localStorage.getItem(KEY) || "[]");
+const today = () => new Date().toISOString().slice(0, 10);
+const fmt = n => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const save = () => localStorage.setItem(KEY, JSON.stringify(entries));
+
+function paidOf(e) { return e.payments.reduce((s, p) => s + p.amount, 0); }
+function remainingOf(e) { return Math.max(0, e.amount - paidOf(e)); }
+function isOverdue(e) { return remainingOf(e) > 0 && e.due && e.due < today(); }
+
+// Type toggle
+const segBtns = document.querySelectorAll(".seg button");
+segBtns.forEach(b => b.addEventListener("click", () => {
+  document.getElementById("type").value = b.dataset.type;
+  segBtns.forEach(x => x.classList.remove("on", "lent", "borrowed"));
+  b.classList.add("on", b.dataset.type);
+}));
+
+document.getElementById("date").value = today();
+
+document.getElementById("entryForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  entries.push({
+    id: Date.now().toString(36),
+    type: document.getElementById("type").value,
+    name: document.getElementById("name").value.trim(),
+    amount: parseFloat(document.getElementById("amount").value),
+    date: document.getElementById("date").value,
+    due: document.getElementById("due").value,
+    note: document.getElementById("note").value.trim(),
+    payments: []
+  });
+  save();
+  ev.target.reset();
+  document.getElementById("date").value = today();
+  render();
+});
+
+function addPayment(id) {
+  const e = entries.find(x => x.id === id);
+  const v = prompt(`തുക (ബാക്കി ${fmt(remainingOf(e))}):`);
+  const amt = parseFloat(v);
+  if (!amt || amt <= 0) return;
+  e.payments.push({ amount: Math.min(amt, remainingOf(e)), date: today() });
+  save(); render();
+}
+
+function removeEntry(id) {
+  if (!confirm("ഈ എൻട്രി ഒഴിവാക്കണോ?")) return;
+  entries = entries.filter(x => x.id !== id);
+  save(); render();
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function render() {
+  let lent = 0, borrowed = 0, overdue = 0;
+  entries.forEach(e => {
+    const r = remainingOf(e);
+    if (e.type === "lent") lent += r; else borrowed += r;
+    if (isOverdue(e)) overdue++;
+  });
+  const net = lent - borrowed;
+  document.getElementById("sumLent").textContent = fmt(lent);
+  document.getElementById("sumBorrowed").textContent = fmt(borrowed);
+  document.getElementById("sumOverdue").textContent = overdue;
+  document.getElementById("sumNet").textContent = (net >= 0 ? "+" : "−") + fmt(Math.abs(net));
+  document.getElementById("netHint").textContent =
+    entries.length === 0 ? "ഇതുവരെ എൻട്രികളൊന്നുമില്ല"
+    : net > 0 ? "മൊത്തത്തിൽ നിങ്ങൾക്ക് കിട്ടാനുണ്ട്"
+    : net < 0 ? "മൊത്തത്തിൽ നിങ്ങൾ കൊടുക്കണം"
+    : "കണക്ക് തുല്യമാണ്";
+
+  // people
+  const people = {};
+  entries.forEach(e => {
+    const k = e.name.toLowerCase();
+    people[k] ??= { name: e.name, lent: 0, borrowed: 0 };
+    people[k][e.type] += remainingOf(e);
+  });
+  const rows = Object.values(people).sort((a, b) => (b.lent - b.borrowed) - (a.lent - a.borrowed));
+  const pc = document.getElementById("people");
+  pc.innerHTML = "";
+  if (!rows.length) pc.append(el("div", "empty", "ആരുടെയും കണക്ക് ഇതുവരെ ചേർത്തിട്ടില്ല"));
+  rows.forEach(p => {
+    const d = p.lent - p.borrowed;
+    const card = el("div", "person");
+    const head = el("div", "name");
+    head.append(el("div", "avatar", p.name.charAt(0).toUpperCase()), el("span", "", p.name));
+    const s1 = el("div", "split");
+    s1.append(el("span", "", "കൊടുത്തത് (ബാക്കി)"));
+    const b1 = el("b", "", fmt(p.lent)); s1.append(b1);
+    const s2 = el("div", "split");
+    s2.append(el("span", "", "വാങ്ങിയത് (ബാക്കി)"));
+    s2.append(el("b", "", fmt(p.borrowed)));
+    const res = el("div", "result " + (d > 0 ? "g" : d < 0 ? "r" : "n"),
+      d === 0 ? "കണക്ക് തീർന്നു"
+      : d > 0 ? `${fmt(d)} കിട്ടാനുണ്ട്`
+      : `${fmt(-d)} കൊടുക്കണം`);
+    card.append(head, s1, s2, res);
+    pc.append(card);
+  });
+
+  // entries
+  const ft = document.getElementById("filterType").value;
+  const fs = document.getElementById("filterStatus").value;
+  const list = entries
+    .filter(e => ft === "all" || e.type === ft)
+    .filter(e => {
+      const r = remainingOf(e);
+      if (fs === "open") return r > 0;
+      if (fs === "overdue") return isOverdue(e);
+      if (fs === "paid") return r === 0;
+      return true;
+    })
+    .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+
+  const box = document.getElementById("entries");
+  box.innerHTML = "";
+  if (!list.length) box.append(el("div", "empty", "എൻട്രികളൊന്നുമില്ല"));
+  list.forEach(e => {
+    const r = remainingOf(e);
+    const over = isOverdue(e);
+    const row = el("div", `entry ${e.type}${over ? " overdue" : ""}`);
+
+    const main = el("div", "main");
+    const title = el("div", "title");
+    title.append(
+      el("span", "", e.name),
+      el("span", "chip " + e.type, e.type === "lent" ? "കൊടുത്തു" : "വാങ്ങി")
+    );
+    const meta = el("div", "meta", `തീയതി ${e.date}` + (e.due ? ` · തിരികെ ${e.due}` : "") + (e.note ? ` · ${e.note}` : ""));
+    const amounts = el("div", "amounts");
+    const a1 = el("span", "", "തുക "); a1.append(el("b", "", fmt(e.amount)));
+    const a2 = el("span", "", "ബാക്കി "); a2.append(el("b", "", fmt(r)));
+    amounts.append(a1, a2);
+    main.append(title, meta, amounts);
+
+    const side = el("div", "side");
+    if (r === 0) side.append(el("span", "chip paid", "തീർന്നു"));
+    else if (over) side.append(el("span", "chip overdue", "കാലാവധി കഴിഞ്ഞു"));
+    else side.append(el("span", "chip open", "തീർക്കാനുള്ളത്"));
+    if (r > 0) {
+      const pb = el("button", "btn sm", e.type === "lent" ? "പണം ലഭിച്ചു" : "പണം നൽകി");
+      pb.onclick = () => addPayment(e.id);
+      side.append(pb);
+    }
+    const db = el("button", "btn sm danger", "ഒഴിവാക്കുക");
+    db.onclick = () => removeEntry(e.id);
+    side.append(db);
+
+    row.append(main, side);
+    box.append(row);
+  });
+}
+
+document.getElementById("filterType").onchange = render;
+document.getElementById("filterStatus").onchange = render;
+
+document.getElementById("exportBtn").onclick = () => {
+  const head = ["തരം","പേര്","തുക","തീയതി","തിരികെ","അടച്ചത്","ബാക്കി","കുറിപ്പ്"];
+  const lines = entries.map(e => [
+    e.type === "lent" ? "കൊടുത്തത്" : "വാങ്ങിയത്", e.name, e.amount, e.date, e.due || "", paidOf(e), remainingOf(e), e.note
+  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  const blob = new Blob(["\uFEFF" + [head.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kadam-kanakku-${today()}.csv`;
+  a.click();
+};
+
+render();
+</script>
+</body>
+</html>
